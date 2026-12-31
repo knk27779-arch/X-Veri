@@ -28,6 +28,16 @@ _KALAN = 0.0
 _LISANS_AKTIF = False
 
 def _keys_yukle():
+    try:
+        url = "https://raw.githubusercontent.com/knk27779-arch/X-Veri/main/keys.json"
+        r = requests.get(url, timeout=5)
+        if r.status_code == 200:
+            d = r.json()
+            with open(_KEY_DOSYA, "w", encoding="utf-8") as f:
+                json.dump(d, f, ensure_ascii=False, indent=2)
+            return d
+    except Exception:
+        pass
     if os.path.exists(_KEY_DOSYA):
         try:
             with open(_KEY_DOSYA, "r", encoding="utf-8") as f: return json.load(f)
