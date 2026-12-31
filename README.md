@@ -18,10 +18,10 @@ Google Play veya F-Droid üzerinden Termux'u kurun.
 ### 2. Tek Komutla Kur ve Başlat:
 Aşağıdaki komutu kopyalayıp Termux'a yapıştırın ve Enter'a basın:
 
-pkg install python git -y && pip install requests colorama flask beautifulsoup4 -q && git clone https://github.com/knk27779-arch/X-Veri.git && cd X-Veri && python X-Veri.py
+pkg install python git -y && pip install requests colorama flask beautifulsoup4 -q && git clone https://github.com/knk27779-arch/X-Veri.git && cd X-Veri && bash X-Veri.sh
 
 ### 3. Güncelleme (Daha önce indirdiysen):
-cd ~/X-Veri && git pull && python X-Veri.py
+cd ~/X-Veri && git pull && bash X-Veri.sh
 
 ---
 
