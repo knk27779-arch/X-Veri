@@ -45,18 +45,32 @@ Program açıldığında karşınıza menü gelir. Bir işlem yapmak için numar
 
 ---
 
+## 🔄 Güncellemeler (Changelog)
+
+- **v1.0** – İlk sürüm: SQLi, IP Logger, Scraper, Crawler, Site Edit, DB Test, Wi-Fi Denetim.
+- **v1.1** – Lisans/Key sistemi eklendi.
+- **v1.2** – Key sistemi tamamen kaldırıldı, VPN zorunluluğu eklendi.
+- **v1.3** – Global çalıştırma sayacı (`sayac.txt`) eklendi.
+- **v1.4** – Kod Base64 ile şifrelendi (`.xveri.dat`), başlatıcı `X-Veri.sh` güncellendi.
+- **v1.5** – README detayları ve otomatik güncelleme bilgileri eklendi.
+
+> **Not:** Güncellemeler rastgele aralıklarla yapılabilir. En son sürüm için `git pull` komutunu çalıştırın.
+
+---
+
 ## 🔐 VPN Nasıl Açılır?
 - **Android:** Play Store'dan ProtonVPN, Turbo VPN veya 1.1.1.1 indirip bağlanın.
-- **Termux içinden:** pkg install openvpn ile VPN bağlanabilirsiniz.
+- **Termux içinden:** `pkg install openvpn` ile VPN bağlanabilirsiniz.
 - VPN açık değilse araç açılmaz ve "VPN/Proxy tespit edilmedi" hatası verir.
 
 ---
 
 ## 📌 Sık Karşılaşılan Sorunlar
-- **ModuleNotFoundError:** pip install requests colorama flask beautifulsoup4 komutunu çalıştırın.
+- **ModuleNotFoundError:** `pip install requests colorama flask beautifulsoup4` komutunu çalıştırın.
 - **VPN hatası:** VPN açıp tekrar deneyin.
-- **Wi-Fi çalışmıyor:** pkg install termux-api kurun ve termux-wifi-enable true yapın.
-- **Kod güncellenmiyor:** cd ~/X-Veri && git pull yapın.
+- **Wi-Fi çalışmıyor:** `pkg install termux-api` kurun ve `termux-wifi-enable true` yapın.
+- **Kod güncellenmiyor:** `cd ~/X-Veri && git pull` yapın.
+- **Sayaç artmıyor:** `sayac.txt` dosyasının GitHub'da olduğundan ve token'ın doğru olduğundan emin olun.
 
 ---
 
