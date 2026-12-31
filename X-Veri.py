@@ -19,134 +19,61 @@ BR, DM, RS = Style.BRIGHT, Style.DIM, Style.RESET_ALL
 SPONSOR_KANAL = "https://t.me/darkkanal7"
 SPONSOR_ADMIN = "@zarkaCPT"
 
-_KEY_DOSYA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "keys.json")
-_ADMIN_KEY = 'admin"or"9'
-_KEYS = {}
-_BASLANGIC = 0.0
-_AKTIF_KEY = None
-_KALAN = 0.0
-_LISANS_AKTIF = False
+# ============================================================
+#  GITHUB SAYAÇ AYARLARI
+# ============================================================
+GITHUB_USER = "knk27779-arch"
+GITHUB_REPO = "X-Veri"
+GITHUB_FILE = "sayac.txt"
+# Sayacı güncellemek için GitHub Fine-Grained Token (Contents: Read and write)
+GITHUB_TOKEN = "BURAYA_TOKEN_YAZ"
 
-def _keys_yukle():
+def sayac_oku_ve_arttir():
+    url_raw = f"https://raw.githubusercontent.com/{GITHUB_USER}/{GITHUB_REPO}/main/{GITHUB_FILE}"
+    api_url = f"https://api.github.com/repos/{GITHUB_USER}/{GITHUB_REPO}/contents/{GITHUB_FILE}"
+    mevcut = 0
+    sha = None
     try:
-        url = "https://raw.githubusercontent.com/knk27779-arch/X-Veri/main/keys.json"
-        r = requests.get(url, timeout=5)
+        r = requests.get(url_raw, timeout=5)
         if r.status_code == 200:
-            d = r.json()
-            with open(_KEY_DOSYA, "w", encoding="utf-8") as f:
-                json.dump(d, f, ensure_ascii=False, indent=2)
-            return d
+            mevcut = int(r.text.strip())
     except Exception:
         pass
-    if os.path.exists(_KEY_DOSYA):
-        try:
-            with open(_KEY_DOSYA, "r", encoding="utf-8") as f: return json.load(f)
-        except Exception: return {}
-    return {}
 
-def _keys_kaydet(d):
+    yeni = mevcut + 1
     try:
-        with open(_KEY_DOSYA, "w", encoding="utf-8") as f:
-            json.dump(d, f, ensure_ascii=False, indent=2)
-    except Exception: pass
-
-def _sure_format(sn):
-    sn = int(max(0, sn))
-    s = sn % 60; d = (sn // 60) % 60; sa = (sn // 3600) % 24; g = sn // 86400
-    if g: return f"{g}g {sa:02d}:{d:02d}:{s:02d}"
-    if sa: return f"{sa:02d}:{d:02d}:{s:02d}"
-    return f"{d:02d}:{s:02d}"
-
-def _key_uret(sure_sn, tip_adi):
-    global _KEYS
-    parcalar = [''.join(random.choices(string.ascii_uppercase + string.digits, k=4)) for _ in range(3)]
-    yeni = f"XV-{parcalar[0]}-{parcalar[1]}-{parcalar[2]}"
-    _KEYS[yeni] = {"sure": sure_sn, "tip": tip_adi}
-    _keys_kaydet(_KEYS)
+        if GITHUB_TOKEN and GITHUB_TOKEN != "BURAYA_TOKEN_YAZ":
+            headers = {"Authorization": f"token {GITHUB_TOKEN}", "Accept": "application/vnd.github+json"}
+            r2 = requests.get(api_url, headers=headers, timeout=5)
+            if r2.status_code == 200:
+                sha = r2.json().get("sha")
+            import base64
+            icerik = base64.b64encode(str(yeni).encode()).decode()
+            payload = {"message": "Sayac +1", "content": icerik}
+            if sha:
+                payload["sha"] = sha
+            requests.put(api_url, headers=headers, json=payload, timeout=5)
+    except Exception:
+        pass
     return yeni
-
-def _sayac_kontrol():
-    global _KALAN
-    while True:
-        if _LISANS_AKTIF and _AKTIF_KEY and _AKTIF_KEY in _KEYS:
-            _KALAN = _BASLANGIC + _KEYS[_AKTIF_KEY]["sure"] - time.time()
-            if _KALAN <= 0:
-                print("\n" + R + BR + "[!] LİSANS SÜRESİ DOLDU! Kapatılıyor..." + RS)
-                os._exit(1)
-        time.sleep(1)
 
 def temizle():
     os.system("cls" if os.name == "nt" else "clear")
 
-def _admin_menu():
-    global _KEYS
-    while True:
-        temizle()
-        print(M + BR + "╔══ X-VERI ADMIN KEY ÜRETİCİ ══╗" + RS)
-        print(G + BR + "  [1] " + W + "10 DK Key Üret")
-        print(G + BR + "  [2] " + W + "1 Günlük Key Üret")
-        print(G + BR + "  [3] " + W + "1 Aylık Key Üret")
-        print(G + BR + "  [4] " + W + "Özel Süreli Key Üret")
-        print(G + BR + "  [5] " + W + "Keyleri Listele")
-        print(G + BR + "  [6] " + W + "Key Sil")
-        print(R + BR + "  [0] " + W + "Araçlara Geç")
-        sec = input(Y + BR + "\n  Seçim > " + W).strip()
-        if sec == "1":
-            k = _key_uret(600, "10 DK")
-            print("\n" + G + BR + "[✓] Key: " + Y + BR + k); input(C + BR + "Enter...")
-        elif sec == "2":
-            k = _key_uret(86400, "1 GÜN")
-            print("\n" + G + BR + "[✓] Key: " + Y + BR + k); input(C + BR + "Enter...")
-        elif sec == "3":
-            k = _key_uret(2592000, "1 AY")
-            print("\n" + G + BR + "[✓] Key: " + Y + BR + k); input(C + BR + "Enter...")
-        elif sec == "4":
-            try:
-                dk = int(input(Y + BR + "  Kaç dakika? > " + W).strip())
-                if dk <= 0: raise ValueError
-                tip = f"{dk} DK" if dk < 60 else (f"{dk//60} SAAT" if dk < 1440 else f"{dk//1440} GÜN")
-                k = _key_uret(dk * 60, tip)
-                print("\n" + G + BR + "[✓] Key: " + Y + BR + k)
-            except Exception: print(R + BR + "[!] Geçersiz.")
-            input(C + BR + "Enter...")
-        elif sec == "5":
-            print("\n" + C + BR + "  Kayıtlı Keyler:")
-            if not _KEYS: print(R + "  (boş)")
-            for k, v in _KEYS.items(): print(f"  {Y}{k}  {G}{v['tip']}{RS}")
-            input("\n" + C + BR + "Enter...")
-        elif sec == "6":
-            k = input(Y + BR + "  Silinecek key > " + W).strip()
-            if k in _KEYS: del _KEYS[k]; _keys_kaydet(_KEYS); print(G + BR + "[✓] Silindi.")
-            else: print(R + BR + "[!] Bulunamadı.")
-            input(C + BR + "Enter...")
-        elif sec == "0": return
-        else: time.sleep(1)
-
-def _key_dogrula():
-    global _BASLANGIC, _AKTIF_KEY, _KALAN, _LISANS_AKTIF, _KEYS
-    _KEYS = _keys_yukle()
-    temizle()
-    print(M + BR + "╔══ X-VERI LİSANS DOĞRULAMA ══╗" + RS)
-    print(C + BR + " Lütfen geçerli bir lisans anahtarı girin." + RS)
-    deneme = 3
-    while deneme > 0:
-        try: key = input(G + BR + " KEY > " + W).strip()
-        except (EOFError, KeyboardInterrupt): sys.exit(0)
-        if key == _ADMIN_KEY:
-            _AKTIF_KEY = "__ADMIN__"
-            print("\n" + G + BR + "[✓] ADMIN girişi başarılı!" + RS)
-            time.sleep(1); _admin_menu(); _AKTIF_KEY = None; _LISANS_AKTIF = True
-            return True
-        if key in _KEYS:
-            _AKTIF_KEY = key; _BASLANGIC = time.time(); _KALAN = _KEYS[key]["sure"]; _LISANS_AKTIF = True
-            print("\n" + G + BR + "[✓] Lisans onaylandı!" + RS)
-            print(C + BR + "[✓] Süre: " + W + _KEYS[key]["tip"])
-            time.sleep(1.5)
-            threading.Thread(target=_sayac_kontrol, daemon=True).start()
-            return True
-        deneme -= 1
-        print(R + BR + f"[!] Geçersiz anahtar! Kalan hak: {deneme}")
-    sys.exit(1)
+def vpn_kontrol():
+    print(M + BR + "[*] VPN zorunlulugu kontrol ediliyor...")
+    try:
+        r = requests.get("http://ip-api.com/json/?fields=status,country,isp,proxy,hosting,query", timeout=6)
+        data = r.json()
+        print(C + BR + "[*] IP: " + W + str(data.get("query")))
+        if not (data.get("proxy") or data.get("hosting")):
+            print(R + BR + "[!] VPN/Proxy tespit edilmedi! X-Veri sadece VPN ile calisir. Kapatiliyor.")
+            reklam_kisa()
+            sys.exit(1)
+        print(G + BR + "[✓] VPN/Proxy tespit edildi. Devam ediliyor...\n")
+    except requests.RequestException as e:
+        print(R + BR + f"[!] Baglanti hatasi: {e}")
+        sys.exit(1)
 
 LOGO = r"""
 ██╗  ██╗   ██╗   ██╗███████╗██████╗ ██╗
@@ -195,18 +122,6 @@ def ua_sec():
         if 0 <= idx < len(USER_AGENTS): return USER_AGENTS[idx]
     except ValueError: pass
     return "random"
-
-def vpn_kontrol():
-    print(M + BR + "[*] VPN kontrol ediliyor...")
-    try:
-        r = requests.get("http://ip-api.com/json/?fields=status,country,isp,proxy,hosting,query", timeout=6)
-        data = r.json()
-        print(C + BR + "[*] IP: " + W + str(data.get("query")))
-        if not (data.get("proxy") or data.get("hosting")):
-            print(R + BR + "[!] UYARI: VPN/Proxy tespit edilmedi! VPN açmanız önerilir. Yine de devam ediliyor..."); time.sleep(2)
-        print(G + BR + "[✓] VPN/Proxy tespit edildi.\n")
-    except requests.RequestException as e:
-        print(R + BR + f"[!] UYARI: Bağlantı hatası: {e}. Devam ediliyor..."); time.sleep(2)
 
 PAYLOADS = ["'", "\"", "' OR '1'='1", "' OR '1'='1' --", "1' AND SLEEP(5)--", "' UNION SELECT NULL--", "' OR 1=1--", "admin'--"]
 ERRORS = ["you have an error in your sql syntax", "unclosed quotation mark", "sqlstate", "mysql_fetch", "ora-01756", "quoted string not properly terminated", "warning: mysql", "syntax error", "sql syntax", "division by zero"]
@@ -377,13 +292,11 @@ def loglari_goster():
 def loglari_temizle():
     if os.path.exists(LOG_FILE): open(LOG_FILE, "w").close(); print(G + BR + "[✓] Temizlendi.")
 
-def menu(ua_mode):
+def menu(ua_mode, sayac):
     temizle(); buyuk_logo()
     print(C + BR + "  ══════ " + Y + BR + "SQLi • IP Logger • Scraper • Crawler • Site Edit • DB • Wi-Fi" + C + BR + " ══════")
-    if _AKTIF_KEY == "__ADMIN__": print(M + BR + "  [ADMIN MODU]")
-    elif _AKTIF_KEY and _AKTIF_KEY in _KEYS:
-        kalan_guncel = max(0, _BASLANGIC + _KEYS[_AKTIF_KEY]["sure"] - time.time())
-        print(G + BR + "  [LİSANS] " + Y + BR + _KEYS[_AKTIF_KEY]["tip"] + " | " + M + BR + f"Kalan: {_sure_format(kalan_guncel)}")
+    print(G + BR + f"  [GLOBAL SAYAC] Toplam Calistirma: {sayac} kisi")
+    print(G + BR + f"  [VPN AKTIF] UA: {ua_mode if ua_mode != 'random' else 'RASTGELE'}")
     print(); reklam_goster()
     print(G + BR + "  [1] " + W + "SQL Injection Tara")
     print(G + BR + "  [2] " + W + "IP Logger Başlat")
@@ -400,10 +313,11 @@ def menu(ua_mode):
     return input(Y + BR + "\n  Seçim > " + W).strip()
 
 def main():
-    temizle(); buyuk_logo(); reklam_goster(); # vpn_kontrol()
+    temizle(); buyuk_logo(); reklam_goster(); vpn_kontrol()
+    sayac = sayac_oku_ve_arttir()
     ua_mode = "random"
     while True:
-        secim = menu(ua_mode)
+        secim = menu(ua_mode, sayac)
         if secim == "1":
             url = input(Y + BR + "Hedef URL > " + W).strip()
             if url: sqli_tara(url, ua_mode)
@@ -429,7 +343,7 @@ def main():
             if url: site_duzenle(url, ua_mode)
             input(C + BR + "Enter...")
         elif secim == "7":
-            db = input(Y + BR + "SQLite dosya yolu (örn: test.db) > " + W)
+            db = input(Y + BR + "SQLite dosya yolu (örn: test.db) > " + W).strip()
             if db: yerel_db_wipe(db)
             input(C + BR + "Enter...")
         elif secim == "8": wifi_audit(); input(C + BR + "Enter...")
@@ -443,7 +357,6 @@ def main():
 
 if __name__ == "__main__":
     try:
-        if not _key_dogrula(): sys.exit(0)
         main()
     except KeyboardInterrupt:
         print(R + BR + "\nİptal edildi."); sys.exit(0)
