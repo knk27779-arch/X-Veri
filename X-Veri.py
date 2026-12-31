@@ -186,7 +186,7 @@ def ua_sec():
     except ValueError: pass
     return "random"
 
-def # vpn_kontrol():
+def vpn_kontrol():
     print(M + BR + "[*] VPN kontrol ediliyor...")
     try:
         r = requests.get("http://ip-api.com/json/?fields=status,country,isp,proxy,hosting,query", timeout=6)
