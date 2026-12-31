@@ -80,3 +80,10 @@ Program açıldığında karşınıza menü gelir. Bir işlem yapmak için numar
 
 ## ⚖️ Yasal Uyarı
 Bu araç yalnızca eğitim ve yasal sızma testi amacıyla geliştirilmiştir. İzinsiz hedeflerde kullanımı suçtur.
+
+---
+
+## 📊 Sayaçlar
+Menüde iki sayaç görünür:
+- **SAYAC 1:** Tool'un toplam kaç kez çalıştırıldığı
+- **SAYAC 2:** GitHub deposuna kaç kez erişildiği (klonlama/indirme)
