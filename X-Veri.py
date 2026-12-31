@@ -19,7 +19,7 @@ SPONSOR_ADMIN = "@zarkaCPT"
 
 GITHUB_USER = "knk27779-arch"
 GITHUB_REPO = "X-Veri"
-GITHUB_TOKEN = ""
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 
 def temizle(): os.system("cls" if os.name=="nt" else "clear")
 
@@ -35,7 +35,7 @@ def sayac_oku_ve_arttir():
         except: pass
         yeni = mevcut + 1
         try:
-            if GITHUB_TOKEN and GITHUB_TOKEN != "BURAYA_TOKEN_YAZ":
+            if GITHUB_TOKEN:
                 h = {"Authorization": f"token {GITHUB_TOKEN}", "Accept": "application/vnd.github+json"}
                 r2 = requests.get(api, headers=h, timeout=5)
                 if r2.status_code == 200: sha = r2.json().get("sha")
@@ -80,10 +80,14 @@ def buyuk_logo():
         print([R,Y,G,C,B,M][i%6]+BR+line)
     print()
 
-UAS = ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
-       "Mozilla/5.0 (Linux; Android 13; Pixel 7) Chrome/120.0.0.0 Mobile",
-       "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) Mobile/15E148"]
-def ua_headers(ua="random"): return {"User-Agent": random.choice(UAS) if ua=="random" else ua}
+UAS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0",
+    "Mozilla/5.0 (Linux; Android 13; Pixel 7) Chrome/120.0.0.0 Mobile",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) Mobile/15E148"
+]
+def ua_headers(ua="random"):
+    return {"User-Agent": random.choice(UAS) if ua=="random" else ua}
+
 def ua_sec():
     print(C+BR+"\n[0] Rastgele")
     for i,u in enumerate(UAS,1): print(Y+BR+f"[{i}] "+W+u[:55])
@@ -94,6 +98,41 @@ def ua_sec():
         if 0<=i<len(UAS): return UAS[i]
     except: pass
     return "random"
+
+def ddos_load_test(url, toplam=100, es_zamanli=10):
+    print(Y+BR+f"\n[*] DDoS / Yuk Testi: {url}")
+    print(C+BR+f"[*] Toplam istek: {toplam} | Es zamanli: {es_zamanli}")
+    print(R+BR+"[!] Sadece kendi sitenizde veya izinli hedefte kullanin!\n")
+    sonuclar=[]; kilit=threading.Lock()
+    def isci():
+        for _ in range(toplam//es_zamanli):
+            t0=time.time()
+            try:
+                r=requests.get(url, headers=ua_headers(), timeout=8)
+                with kilit: sonuclar.append((r.status_code, time.time()-t0))
+            except Exception:
+                with kilit: sonuclar.append((0, time.time()-t0))
+    th=[threading.Thread(target=isci) for _ in range(es_zamanli)]
+    bas=time.time()
+    for t in th: t.start()
+    for t in th: t.join()
+    sure=time.time()-bas
+    if not sonuclar: print(R+BR+"[!] Hic istek tamamlanamadi."); return
+    basarili=[s for s in sonuclar if 200<=s[0]<400]
+    hatali=[s for s in sonuclar if s[0]==0 or s[0]>=400]
+    sureler=[s[1] for s in sonuclar if s[0]!=0]
+    print(G+BR+f"\n[✓] Tamamlandi: {len(sonuclar)} istek ({sure:.2f} sn)")
+    print(W+BR+f"    Basarili: {len(basarili)} | Hatali: {len(hatali)}")
+    if sureler:
+        print(W+BR+f"    Min: {min(sureler):.3f}s | Ortalama: {sum(sureler)/len(sureler):.3f}s | Max: {max(sureler):.3f}s")
+        print(W+BR+f"    Istek/sn (RPS): {len(sonuclar)/sure:.2f}")
+    dagilim={}
+    for s,_ in sonuclar: dagilim[s]=dagilim.get(s,0)+1
+    print(C+BR+"\n[📊 HTTP Durum Dagilimi]")
+    for kod,adet in sorted(dagilim.items()):
+        renk=G if 200<=kod<400 else R
+        print(W+BR+f"    {kod}: "+renk+str(adet))
+    reklam_kisa()
 
 PAYLOADS = ["'", "\"", "' OR '1'='1", "' OR 1=1--", "1' AND SLEEP(5)--"]
 ERRORS = ["sql syntax","unclosed quotation","sqlstate","mysql_fetch","syntax error"]
@@ -146,7 +185,7 @@ def scraper_kaydet(url, ua="random"):
         print(G+BR+f"[✓] Kaydedildi: {fname}")
     except Exception as e: print(R+BR+f"[!] Hata: {e}")
 
-def crawler(start, maxp=20, ua="random", same=True):
+def crawler(start, maxp=20, ua="random"):
     base=urlparse(start).netloc; vis=set(); q=deque([start]); found=[]
     while q and len(vis)<maxp:
         u=q.popleft()
@@ -234,10 +273,13 @@ def menu(ua, s1, s2):
     print(G+BR+f"  [SAYAC 2] GitHub Giris: {s2} kisi")
     print(G+BR+f"  [VPN] UA: {ua if ua!='random' else 'RASTGELE'}")
     print(); reklam_goster()
-    for n,t in [("1","SQL Injection Tara"),("2","IP Logger Baslat"),("3","Web Scraper"),
-                ("4","Web Scraper + Kaydet"),("5","Web Crawler"),("6","SITE DUZENLE"),
-                ("7","YEREL DB TEST"),("8","Wi-Fi DENETIM"),("9","Loglari Goruntule"),
-                ("10","Loglari Temizle"),("11","User-Agent Degistir")]:
+    for n,t in [
+        ("1","SQL Injection Tara"),("2","IP Logger Baslat"),("3","Web Scraper"),
+        ("4","Web Scraper + Kaydet"),("5","Web Crawler"),("6","SITE DUZENLE"),
+        ("7","YEREL DB TEST"),("8","Wi-Fi DENETIM"),("9","Loglari Goruntule"),
+        ("10","Loglari Temizle"),("11","User-Agent Degistir"),
+        ("12","DDOS / YUK TESTI (Load Test)")
+    ]:
         print(G+BR+f"  [{n}] "+W+t)
     print(R+BR+"  [0] Cikis")
     return input(Y+BR+"\n  Secim > "+W).strip()
@@ -263,6 +305,16 @@ def main():
         elif s=="9": loglari_goster(); input("Enter...")
         elif s=="10": loglari_temizle(); input("Enter...")
         elif s=="11": ua=ua_sec(); input("Enter...")
+        elif s=="12":
+            url=input("Hedef URL (kendi siten/izinli) > ").strip()
+            try:
+                toplam=int(input("Toplam istek [100] > ") or "100")
+                es=int(input("Es zamanli [10] > ") or "10")
+                if toplam>1000: toplam=1000
+                if es>50: es=50
+                ddos_load_test(url, toplam, es)
+            except ValueError: print(R+BR+"[!] Gecersiz sayi.")
+            input("Enter...")
         elif s=="0": sys.exit(0)
 
 if __name__=="__main__":
